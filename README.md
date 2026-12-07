@@ -50,14 +50,14 @@ Run `codex mcp get codex-hud` to check the registered command, then reopen Codex
 
 ## Choose which fields to display
 
-Output speed (`speed`), Git branch (`branch`), background shells (`shells`), and monitors (`monitors`) are **off by default**. To add any of them, set `CODEX_HUD_SHOW` under the HUD server’s environment in `config.toml`. For example, this adds just the shell and monitor counts to the default layout:
+Turn token counts (`turn_tokens`), output speed (`speed`), Git branch (`branch`), background shells (`shells`), and monitors (`monitors`) are **off by default**. To add any of them, set `CODEX_HUD_SHOW` under the HUD server’s environment in `config.toml`. For example, this adds just the shell and monitor counts to the default layout:
 
 ```toml
 [mcp_servers.codex-hud.env]
 CODEX_HUD_SHOW = "shells,monitors"
 ```
 
-To enable all four, use `CODEX_HUD_SHOW = "speed,branch,shells,monitors"`. Each field appears when the session has data for it. To turn an extra off, remove its name from the list. An empty or unset `CODEX_HUD_SHOW` restores the default selection of extras.
+To enable all five, use `CODEX_HUD_SHOW = "speed,branch,shells,monitors,turn_tokens"`. Each field appears when the session has data for it. To turn an extra off, remove its name from the list. An empty or unset `CODEX_HUD_SHOW` restores the default selection of extras.
 
 You can also hide default fields. For example, add `CODEX_HUD_HIDE = "weekly,tools"` under the same table to hide weekly quota usage and tool names. If a field appears in both lists, `CODEX_HUD_HIDE` takes precedence. Reopen Codex after editing the settings. A row collapses when all its fields are hidden or empty.
 
@@ -67,6 +67,7 @@ You can also hide default fields. For example, add `CODEX_HUD_HIDE = "weekly,too
 | Session | `fast` | Fast mode indicator |
 | Session | `branch` | Current Git branch |
 | Session | `state` | Session state, such as Working or Ready |
+| Session | `turn_tokens` | Input (↑, including cached input) and output (↓) tokens for this turn, e.g. `↑ 54.6k  ↓ 378`. Counts reset each turn. Each refresh displays the latest confirmed totals. Thousands, millions, and billions use `k`, `m`, and `b` with up to one decimal place. |
 | Session | `speed` | Output tokens per second for the most recent reply |
 | Usage | `context` | Context window usage |
 | Usage | `5h` | Percentage of the five-hour quota used |

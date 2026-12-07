@@ -56,6 +56,15 @@ def tokens(value):
     return str(int(value))
 
 
+def turn_count(value):
+    for unit, suffix in ((10**9, "b"), (10**6, "m"), (10**3, "k")):
+        if value >= unit:
+            whole, remainder = divmod(value, unit)
+            tenth = 10 * remainder // unit
+            return f"{whole}.{tenth}{suffix}" if tenth else f"{whole}{suffix}"
+    return str(value)
+
+
 def text(value, color):
     return {"type": "text", "props": {"color": color}, "children": [value]}
 
@@ -157,6 +166,10 @@ def render(state):
         detail = f"{tokens(last)}/{tokens(size)}" if last is not None and size else ""
         bar = meter("Context", math.floor(percent + 0.5), color, detail)
     reply_tps = local.get("reply_tps")
+    turn_tokens = None
+    if "turn_tokens" in VISIBLE_FIELDS and "turn_usage" in local:
+        sent, received = local["turn_usage"]
+        turn_tokens = text(f"↑ {turn_count(sent)}  ↓ {turn_count(received)}", "white")
     now = time.time()
     limits = windows(state.get("account") or {}, local, now)
     steps = local.get("plan")
@@ -168,6 +181,7 @@ def render(state):
             "fast": fast and text("⚡ Fast", "yellow"),
             "branch": local.get("branch") and text("git:(" + local["branch"] + ")", "cyan"),
             "state": run in RUN and text(run.capitalize(), "status-state"),
+            "turn_tokens": turn_tokens,
             "speed": number(reply_tps) and text(f"out: {reply_tps:.1f} tok/s", "status-usage"),
         },
         {

@@ -17,6 +17,14 @@ def label(value, limit=32):
     return "".join(c for c in value if c.isprintable()).strip()[:limit] if isinstance(value, str) else ""
 
 
+def usage_pair(usage):
+    if isinstance(usage, dict):
+        pair = usage.get("input_tokens"), usage.get("output_tokens")
+        if all(type(n) is int and n >= 0 for n in pair):
+            return pair
+    return None
+
+
 def find_log(thread_id):
     roots = [HOME_DIR / "sessions", HOME_DIR / "archived_sessions"]
     db = HOME_DIR / "state_5.sqlite"
@@ -67,6 +75,7 @@ class Session:
         self.calls = {}
         self.plan = ()
         self.data = {}
+        self.reported_usage = None
 
     def set_plan(self, steps):
         if isinstance(steps, list):
@@ -100,11 +109,26 @@ class Session:
                                     "turn_aborted": "interrupted"}[event]
                 if event == "task_started":
                     self.plan = ()
+                    self.data["turn_usage"] = (0, 0)
             elif event in ("plan_update", "plan_updated"):
                 self.set_plan(p.get("plan"))
             elif event == "token_count":
                 info = p.get("info") or {}
                 if info:
+                    total = usage_pair(info.get("total_token_usage"))
+                    if total is not None:
+                        previous = self.reported_usage
+                        self.reported_usage = total
+                        if self.data.get("run") == "working":
+                            if previous is not None and all(a >= b for a, b in zip(total, previous)):
+                                delta = tuple(a - b for a, b in zip(total, previous))
+                            else:
+                                # A resumed log may start with pre-existing thread usage.
+                                delta = usage_pair(info.get("last_token_usage"))
+                            if delta is not None:
+                                self.data["turn_usage"] = tuple(
+                                    a + b for a, b in zip(self.data["turn_usage"], delta)
+                                )
                     self.data.update(
                         last=(info.get("last_token_usage") or {}).get("total_tokens"),
                         window=info.get("model_context_window"),
