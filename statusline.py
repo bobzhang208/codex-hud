@@ -23,7 +23,7 @@ TOOL = {
 
 
 RUN = {"starting", "ready", "working", "waiting", "thinking", "interrupted"}
-EFFORT_SYMBOLS = {"low": "○", "medium": "◔", "high": "◑", "xhigh": "◕", "max": "●"}
+EFFORT_SYMBOLS = {"low": "○", "medium": "◔", "high": "◑", "xhigh": "◕", "max": "●", "persistent": "∞"}
 # The MCP snapshot has no terminal width. Claude HUD uses ten cells in that case.
 BAR_WIDTH = 10
 DEFAULT_FIELDS = {"model", "fast", "state", "context", "5h", "weekly", "tools", "agents", "tasks"}
