@@ -77,7 +77,7 @@ test('stdio returns cached data, isolates threads and closes the background work
       await wait(50);
       text = await read(id);
     }
-    assert.match(text, /Tools 1 · exec/);
+    assert.match(text, /Tools 1 \[exec\]/);
     assert.doesNotMatch(await read('other'), /Tools|Working/);
     const exit = once(child, 'exit');
     child.stdin.end();

@@ -80,7 +80,7 @@ function quota(title: string, window: Obj | undefined, now: number): Text | unde
 function summary(title: string, names: string[] | undefined, color: string): Text | undefined {
   if (!names?.length) return;
   const preview = names.slice(0, 2).join(', ') + (names.length > 2 ? '…' : '');
-  return text(`${title} ${names.length} · ${preview}`, color);
+  return text(`${title} ${names.length} [${preview}]`, color);
 }
 
 export function render(state: Obj, local: LocalState, activity: Activity, fields: Set<string>, now = Date.now() / 1000) {

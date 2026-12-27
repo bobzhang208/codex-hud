@@ -5,7 +5,7 @@ Codex HUD adds model, usage and activity details to the **native Codex CLI statu
 ```text
 [gpt-6.2 ◑ high] · ⚡ Fast · Working
 Context ██░░░░░░░░ 20% (40k/200k) · 5h █░░░░░░░░░ 10% · Weekly ███░░░░░░░ 30%
-Agents 1 · reviewer
+Agents 1 [reviewer]
 ```
 
 ## Install on Linux
@@ -73,13 +73,15 @@ You can also hide default fields. For example, add `CODEX_HUD_HIDE = "weekly,too
 | Usage | `context` | Context window usage |
 | Usage | `5h` | Percentage of the five-hour quota used |
 | Usage | `weekly` | Percentage of the weekly quota used |
-| Activity | `tools` | Pending tool calls in the session log. For example, `Tools 1 · exec` means one call named `exec` is awaiting a result. |
+| Activity | `tools` | Pending tool calls in the session log. For example, `Tools 1 [exec]` means one call named `exec` is awaiting a result. |
 | Activity | `agents` | Number of active direct subagents in this session, with up to two task names |
 | Activity | `shells` | Background terminals listed by `/ps` for this session |
 | Activity | `monitors` | Event monitors currently watching on behalf of this session |
 | Activity | `tasks` | Completed steps out of the total in the current plan |
 
 The **monitor skill is optional**. The HUD works without it and omits the Monitors field when no watcher is active.
+
+The HUD groups names in brackets, for example `Tools 1 [exec]  ·  Agents 1 [reviewer]  ·  Shells 1`. Each group shows up to two names. An ellipsis indicates more entries.
 
 ## Troubleshooting
 

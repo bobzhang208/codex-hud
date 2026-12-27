@@ -16,11 +16,11 @@ interface Case {
   expected: Obj;
 }
 
-// The fixtures came from statusline.py at 472a2b8 with a fixed clock and mocked local providers.
+// Based on 472a2b8 with a fixed clock, mocked providers and updated activity labels.
 const file = new URL('./fixtures/render.json', import.meta.url);
 const fixtures: Case[] = JSON.parse(readFileSync(file, 'utf8'));
 for (const sample of fixtures) {
-  test('Python parity: ' + sample.case, () => {
+  test('render: ' + sample.case, () => {
     const { state, local, activity, env, now, expected } = sample;
     assert.deepEqual(render(state, local, activity, visibleFields(env), now), expected);
   });
@@ -48,4 +48,12 @@ test('reset times round up to a minute and retain two time units', () => {
   const seconds = [-1, 0, 1, 60, 61, 3600, 3661, 86400, 90001];
   assert.deepEqual(seconds.map(s => countdown(s, 0)),
     ['now', 'now', '1m', '1m', '2m', '1h', '1h 2m', '1d', '1d 1h']);
+});
+
+test('names stay inside their activity groups and dots separate fields', () => {
+  const fields = new Set(['tools', 'agents', 'shells']);
+  const row = render({}, { tools: ['exec'] }, { agents: ['hud_test'], shells: 1 }, fields);
+  const line = row.children[0].children.map(span =>
+    typeof span === 'string' ? span : span.children.join('')).join('');
+  assert.equal(line, 'Tools 1 [exec]  ·  Agents 1 [hud_test]  ·  Shells 1');
 });
