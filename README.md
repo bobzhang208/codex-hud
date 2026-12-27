@@ -1,8 +1,6 @@
 # Codex HUD
 
-Codex HUD uses the **native Codex CLI status line** to show model, usage, and activity information below the prompt. Codex starts a local Python process through MCP over stdio, reads the status for the current session, and renders it in the same terminal. The HUD runs without tmux or a second terminal.
-
-The default layout for a session with one active subagent might look like this.
+Codex HUD adds model, usage and activity details to the **native Codex CLI status line**. Codex starts a local Node.js process over MCP stdio and renders its output below your prompt.
 
 ```text
 [gpt-6.2 ◑ high] · ⚡ Fast · Working
@@ -10,43 +8,46 @@ Context ██░░░░░░░░ 20% (40k/200k) · 5h █░░░░░�
 Agents 1 · reviewer
 ```
 
-## Installation
+## Install on Linux
 
-Run `codex features list` and check that your version lists `tui_extensions_statusline`, the experimental feature that enables custom status line providers. The background terminal query has been tested on Linux with Python 3.10 and websockets 12.0, 15.0.1, and 16.0.
+Use **Node.js 22.18.0 or later** with npm and Git. Check `node --version` and run `codex features list` to confirm that your CLI includes the experimental `tui_extensions_statusline` feature. The optional monitor count uses the Linux `flock` utility from util-linux.
 
-### 1. Install the provider
-
-Run these commands from the repository root. If the repository is already at `~/.local/share/codex-hud`, skip the `cp` command. You can also use an existing Python environment with websockets installed.
+### 1. Clone and build
 
 ```sh
-hud_dir="$HOME/.local/share/codex-hud"
-mkdir -p "$hud_dir"
-cp statusline.py local_state.py activity_counts.py "$hud_dir/"
-python3 -m venv "$hud_dir/.venv"
-"$hud_dir/.venv/bin/python" -m pip install 'websockets==16.0'
-printf 'command = "%s"\nargs = ["-B", "-u", "%s"]\n' "$hud_dir/.venv/bin/python" "$hud_dir/statusline.py"
+git clone https://github.com/bobzhang208/codex-hud.git "$HOME/.local/share/codex-hud"
+cd "$HOME/.local/share/codex-hud"
+npm ci
+npm run build
+printf 'command = "%s"\nargs = ["%s/dist/index.js"]\n' "$(node -p process.execPath)" "$PWD"
 ```
 
-### 2. Register the HUD with Codex
+The last command prints the two paths to use below. If you use nvm, select a supported Node version before building. A checkout contains TypeScript source. The build produces a JavaScript entry point that runs with Node and the installed `ws` package.
 
-Open `~/.codex/config.toml`, or `$CODEX_HOME/config.toml` if you set `CODEX_HOME`. Add the settings below. If a table already exists, add its keys under the existing header. Replace the sample `command` and `args` with the two lines printed in step 1 so both paths point to your installation.
+### 2. Register the provider
+
+Open `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`). Merge keys into existing tables and use the two lines printed above in place of the example paths.
 
 ```toml
 [features]
 tui_extensions_statusline = true
 
 [mcp_servers.codex-hud]
-command = "/home/alice/.local/share/codex-hud/.venv/bin/python"
-args = ["-B", "-u", "/home/alice/.local/share/codex-hud/statusline.py"]
+command = "/usr/bin/node"
+args = ["/home/alice/.local/share/codex-hud/dist/index.js"]
 
 [tui.status_line_provider]
 server = "codex-hud"
 tool = "statusline"
 ```
 
-### 3. Verify the installation
+Launch Node directly so stdout contains only MCP messages. Run `codex mcp get codex-hud`, then reopen Codex and look for the model name in brackets. Usage and activity details appear as the session provides data.
 
-Run `codex mcp get codex-hud` to check the registered command, then reopen Codex. Look for the model name in square brackets below the prompt. Quota and activity fields appear when the session has data to show.
+### Upgrade an existing checkout
+
+Run `git pull --ff-only`, `npm ci` and `npm run build` in the repository, then reopen Codex. Check your Node path after changing versions with nvm.
+
+**Moving from Python** — Back up your Codex config before upgrading. Replace only `command` and `args` under `[mcp_servers.codex-hud]` with the values from step 1. Keep your field settings. The TypeScript version requires no Python environment. The last Python implementation is available at [472a2b8](https://github.com/bobzhang208/codex-hud/tree/472a2b8). To roll back, restore that revision in a separate checkout and point your saved Python command and arguments at its `statusline.py`.
 
 ## Choose which fields to display
 
@@ -80,6 +81,14 @@ You can also hide default fields. For example, add `CODEX_HUD_HIDE = "weekly,too
 
 The **monitor skill is optional**. The HUD works without it and omits the Monitors field when no watcher is active.
 
-Tool calls and background terminals are counted independently. A short call can finish between HUD refreshes. The HUD hides `Shells` when the count is zero or the local Codex app server is unavailable. If `/ps` lists a running terminal but the count stays hidden, check that the Python interpreter in your HUD configuration has websockets installed. After updating the provider, reopen Codex to load the new code.
+## Troubleshooting
 
-In a narrow terminal, the usage bars can wrap and push the activity row out of view. Hide `5h` or `weekly` to make room.
+- **Tools and Shells differ.** The HUD tracks pending tool calls in the session log and background terminals in the local Codex app server separately. A short command may finish between refreshes. Zero counts and unavailable fields are hidden.
+- **Missing activity.** Check `CODEX_HUD_SHOW`, `CODEX_HUD_HIDE` and `/ps`. Shells and Agents need access to the current Codex home's app-server control socket. Monitors need a matching watcher with an active lock. For diagnostics set `CODEX_HUD_DEBUG = "1"` under `[mcp_servers.codex-hud.env]` and reopen Codex. The provider writes diagnostic messages to stderr without thread IDs, paths or log contents.
+- **Missing status line.** Check the paths with `codex mcp get codex-hud`, verify the configured Node version and rebuild after updates. If wrapping pushes the last row out of view, hide `5h` or `weekly`.
+
+## Development
+
+Run `npm run typecheck` for strict source and test checks, `npm test` for a build and the Node test suite, or `npm start` for an interactive stdio server. CI tests Linux on Node 22.18.0 and 24. The package includes a `codex-hud` executable entry for local packaging. Installation currently uses the GitHub checkout.
+
+The provider combines the Codex status snapshot with a cached, read-only view of the session log. A worker looks up the log in SQLite, falls back to the session directories and reads new bytes incrementally. The app-server client uses a local Unix socket. Neither source blocks a status request. Tests use synthetic sessions, temporary sockets, real file locks and render outputs captured from the Python version.

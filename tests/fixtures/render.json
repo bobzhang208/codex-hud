@@ -1,0 +1,65 @@
+[
+  {
+    "case": "empty snapshot",
+    "now": 1760000000,
+    "env": {},
+    "state": {},
+    "local": {},
+    "activity": {},
+    "expected": {"type": "row", "props": {"gap": 0, "wrap": "wrap"}, "children": [{"type": "text", "children": [{"type": "text", "props": {"color": "cyan"}, "children": ["[Codex]"]}]}]}
+  },
+  {
+    "case": "all fields with explicit shared quotas and running commands",
+    "now": 1760000000,
+    "env": {"CODEX_HUD_SHOW": "shells,monitors,speed,branch,turn_tokens"},
+    "state": {"thread": {"model": {"id": "model-id", "display_name": "Demo", "reasoning_level": "persistent", "service_tier": "Priority"}, "agent": {"state": "working"}, "usage": {"context": {"used_percentage": 85, "used_tokens": 85000, "context_window_size": 100000}}}, "account": {"rate_limits": [{"limit_id": "codex", "primary_limit": {"window_minutes": 300, "used_percent": 75, "resets_at": null}, "secondary_limit": {"window_minutes": 10080, "used_percent": 90, "resets_at": 1760090001}}, {"limit_id": "other", "primary_limit": {"window_minutes": 300, "used_percent": 10}}, {"primary_limit": {"window_minutes": 300, "used_percent": 30}}]}},
+    "local": {"model": "ignored", "run": "ready", "turn_usage": [54399, 1000000999], "branch": "feature/hud", "reply_tps": 14.25, "tools": ["exec"], "plan": ["completed", "in_progress"], "limits": {"primary": {"window_minutes": 300, "used_percent": 8, "resets_at": 1760003601}}},
+    "activity": {"shells": 1, "monitors": 2, "agents": ["builder", "reviewer", "editor"]},
+    "expected": {"type": "row", "props": {"gap": 0, "wrap": "wrap"}, "children": [{"type": "text", "children": [{"type": "text", "props": {"color": "cyan"}, "children": ["[Demo ∞ persistent]"]}, "  ·  ", {"type": "text", "props": {"color": "yellow"}, "children": ["⚡ Fast"]}, "  ·  ", {"type": "text", "props": {"color": "cyan"}, "children": ["git:(feature/hud)"]}, "  ·  ", {"type": "text", "props": {"color": "status-state"}, "children": ["Working"]}, "  ·  ", {"type": "text", "props": {"color": "white"}, "children": ["↑ 54.3k  ↓ 1b"]}, "  ·  ", {"type": "text", "props": {"color": "status-usage"}, "children": ["out: 14.2 tok/s"]}, "\n", {"type": "text", "children": [{"type": "text", "props": {"color": "status-metadata"}, "children": ["Context "]}, {"type": "text", "props": {"color": "red"}, "children": ["█████████"]}, {"type": "text", "props": {"color": "status-metadata"}, "children": ["░"]}, {"type": "text", "props": {"color": "red"}, "children": [" 85%"]}, {"type": "text", "props": {"color": "status-metadata"}, "children": [" (85k/100k)"]}]}, "  ·  ", {"type": "text", "children": [{"type": "text", "props": {"color": "status-metadata"}, "children": ["5h "]}, {"type": "text", "props": {"color": "magenta"}, "children": ["████████"]}, {"type": "text", "props": {"color": "status-metadata"}, "children": ["░░"]}, {"type": "text", "props": {"color": "magenta"}, "children": [" 75%"]}, {"type": "text", "props": {"color": "status-metadata"}, "children": [" (resets in 1h 1m)"]}]}, "  ·  ", {"type": "text", "children": [{"type": "text", "props": {"color": "status-metadata"}, "children": ["Weekly "]}, {"type": "text", "props": {"color": "red"}, "children": ["█████████"]}, {"type": "text", "props": {"color": "status-metadata"}, "children": ["░"]}, {"type": "text", "props": {"color": "red"}, "children": [" 90%"]}, {"type": "text", "props": {"color": "status-metadata"}, "children": [" (resets in 1d 1h)"]}]}, "\n", {"type": "text", "props": {"color": "cyan"}, "children": ["Tools 1 · exec"]}, "  ·  ", {"type": "text", "props": {"color": "magenta"}, "children": ["Agents 3 · builder, reviewer…"]}, "  ·  ", {"type": "text", "props": {"color": "cyan"}, "children": ["Shells 1"]}, "  ·  ", {"type": "text", "props": {"color": "status-progress"}, "children": ["Monitors 2"]}, "  ·  ", {"type": "text", "props": {"color": "status-progress"}, "children": ["Tasks 1/2"]}]}]}
+  },
+  {
+    "case": "default layout with local fallback and no stale tools on ready",
+    "now": 1760000000,
+    "env": {},
+    "state": {"thread": {"model": {"service_tier_display_name": "FAST"}}},
+    "local": {"model": "Demo", "effort": "high", "last": 1250, "window": 1750, "branch": "main", "reply_tps": 0, "turn_usage": [1, 2], "run": "ready", "tools": ["old"], "limits": {"primary": {"window_minutes": 300, "used_percent": 0, "resets_at": 1760000060}, "secondary": {"window_minutes": 10080, "used_percent": 50, "resets_at": 1760000000}}},
+    "activity": {"monitors": 1, "shells": 1},
+    "expected": {"type": "row", "props": {"gap": 0, "wrap": "wrap"}, "children": [{"type": "text", "children": [{"type": "text", "props": {"color": "cyan"}, "children": ["[Demo ◑ high]"]}, "  ·  ", {"type": "text", "props": {"color": "yellow"}, "children": ["⚡ Fast"]}, "  ·  ", {"type": "text", "props": {"color": "status-state"}, "children": ["Ready"]}, "\n", {"type": "text", "children": [{"type": "text", "props": {"color": "status-metadata"}, "children": ["Context "]}, {"type": "text", "props": {"color": "yellow"}, "children": ["███████"]}, {"type": "text", "props": {"color": "status-metadata"}, "children": ["░░░"]}, {"type": "text", "props": {"color": "yellow"}, "children": [" 71%"]}, {"type": "text", "props": {"color": "status-metadata"}, "children": [" (1.2k/1.8k)"]}]}, "  ·  ", {"type": "text", "children": [{"type": "text", "props": {"color": "status-metadata"}, "children": ["5h "]}, {"type": "text", "props": {"color": "status-metadata"}, "children": ["░░░░░░░░░░"]}, {"type": "text", "props": {"color": "blue"}, "children": [" 0%"]}, {"type": "text", "props": {"color": "status-metadata"}, "children": [" (resets in 1m)"]}]}]}]}
+  },
+  {
+    "case": "hidden fields, invalid context size and expired reset",
+    "now": 1760000000,
+    "env": {"CODEX_HUD_SHOW": "speed, SHELLS,turn_TOKENS, branch", "CODEX_HUD_HIDE": "shells, CONTEXT, Model, branch, agents"},
+    "state": {"thread": {"model": {"service_tier": "standard", "service_tier_display_name": "Fast"}}, "account": {"rate_limits": [{"primary_limit": {"window_minutes": 300, "used_percent": 43.1234567, "resets_at": 1759999999}}]}},
+    "local": {"run": "thinking", "window": 0, "turn_usage": [1919999, 0], "reply_tps": 0, "branch": "main", "tools": ["exec", "wait", "exec"]},
+    "activity": {"monitors": 1, "shells": 1, "agents": ["ignored"]},
+    "expected": {"type": "row", "props": {"gap": 0, "wrap": "wrap"}, "children": [{"type": "text", "children": [{"type": "text", "props": {"color": "status-state"}, "children": ["Thinking"]}, "  ·  ", {"type": "text", "props": {"color": "white"}, "children": ["↑ 1.9m  ↓ 0"]}, "  ·  ", {"type": "text", "props": {"color": "status-usage"}, "children": ["out: 0.0 tok/s"]}, "\n", {"type": "text", "children": [{"type": "text", "props": {"color": "status-metadata"}, "children": ["5h "]}, {"type": "text", "props": {"color": "blue"}, "children": ["████"]}, {"type": "text", "props": {"color": "status-metadata"}, "children": ["░░░░░░"]}, {"type": "text", "props": {"color": "blue"}, "children": [" 43.1235%"]}, {"type": "text", "props": {"color": "status-metadata"}, "children": [" (reset due)"]}]}, "\n", {"type": "text", "props": {"color": "cyan"}, "children": ["Tools 3 · exec, wait…"]}]}]}
+  },
+  {
+    "case": "empty first two rows and separate activity counters",
+    "now": 1760000000,
+    "env": {"CODEX_HUD_HIDE": "model", "CODEX_HUD_SHOW": "monitors,shells"},
+    "state": {},
+    "local": {"plan": ["pending"], "tools": ["exec"]},
+    "activity": {"monitors": 0, "shells": 1},
+    "expected": {"type": "row", "props": {"gap": 0, "wrap": "wrap"}, "children": [{"type": "text", "children": [{"type": "text", "props": {"color": "cyan"}, "children": ["Tools 1 · exec"]}, "  ·  ", {"type": "text", "props": {"color": "cyan"}, "children": ["Shells 1"]}, "  ·  ", {"type": "text", "props": {"color": "status-progress"}, "children": ["Tasks 0/1"]}]}]}
+  },
+  {
+    "case": "context with fractional percentage below color boundary",
+    "now": 1760000000,
+    "env": {},
+    "state": {"thread": {"usage": {"context": {"used_percentage": 69.8, "used_tokens": false}}, "model": {"display_name": "  模型\n😀  ", "reasoning_level": "xhigh"}}},
+    "local": {"last": 0, "window": 2000000, "run": "interrupted"},
+    "activity": {},
+    "expected": {"type": "row", "props": {"gap": 0, "wrap": "wrap"}, "children": [{"type": "text", "children": [{"type": "text", "props": {"color": "cyan"}, "children": ["[模型😀 ◕ xhigh]"]}, "  ·  ", {"type": "text", "props": {"color": "status-state"}, "children": ["Interrupted"]}, "\n", {"type": "text", "children": [{"type": "text", "props": {"color": "status-metadata"}, "children": ["Context "]}, {"type": "text", "props": {"color": "green"}, "children": ["███████"]}, {"type": "text", "props": {"color": "status-metadata"}, "children": ["░░░"]}, {"type": "text", "props": {"color": "green"}, "children": [" 70%"]}, {"type": "text", "props": {"color": "status-metadata"}, "children": [" (0/2M)"]}]}]}]}
+  },
+  {
+    "case": "collapse all rows",
+    "now": 1760000000,
+    "env": {"CODEX_HUD_HIDE": "model,tools"},
+    "state": {},
+    "local": {"tools": ["exec"]},
+    "activity": {"shells": 0},
+    "expected": {"type": "row", "props": {"gap": 0, "wrap": "wrap"}, "children": [{"type": "text", "children": []}]}
+  }
+]
