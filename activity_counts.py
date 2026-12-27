@@ -1,6 +1,7 @@
 """Read-only activity counts for the displayed Codex thread."""
 
 import fcntl
+import inspect
 import json
 import os
 from pathlib import Path
@@ -32,9 +33,13 @@ class ActivityClient:
             return None
         try:
             if self.ws is None:
-                from websockets.sync.client import unix_connect
-                self.ws = unix_connect(str(self.socket), open_timeout=0.5, close_timeout=0.1,
-                                       ping_interval=None)
+                from websockets.sync.client import connect, unix_connect
+                # unix_connect forwards its kwargs to connect. Older sync clients
+                # have no automatic pings and reject the ping_interval option.
+                options = {"open_timeout": 0.5, "close_timeout": 0.1}
+                if "ping_interval" in inspect.signature(connect).parameters:
+                    options["ping_interval"] = None
+                self.ws = unix_connect(str(self.socket), **options)
                 hello = self.request("initialize", {
                     "clientInfo": {"name": "codex-hud", "version": "1"},
                     "capabilities": {"experimentalApi": True},

@@ -12,7 +12,7 @@ Agents 1 · reviewer
 
 ## Installation
 
-Tested on Linux with Codex CLI 0.172.0, Python 3.10, and websockets 16.0. Run `codex features list` and check that your version lists `tui_extensions_statusline`, the experimental feature that enables custom status line providers.
+Run `codex features list` and check that your version lists `tui_extensions_statusline`, the experimental feature that enables custom status line providers. The background terminal query has been tested on Linux with Python 3.10 and websockets 12.0, 15.0.1, and 16.0.
 
 ### 1. Install the provider
 
@@ -72,12 +72,14 @@ You can also hide default fields. For example, add `CODEX_HUD_HIDE = "weekly,too
 | Usage | `context` | Context window usage |
 | Usage | `5h` | Percentage of the five-hour quota used |
 | Usage | `weekly` | Percentage of the weekly quota used |
-| Activity | `tools` | Tools currently executing |
+| Activity | `tools` | Pending tool calls in the session log. For example, `Tools 1 · exec` means one call named `exec` is awaiting a result. |
 | Activity | `agents` | Number of active direct subagents in this session, with up to two task names |
 | Activity | `shells` | Background terminals listed by `/ps` for this session |
 | Activity | `monitors` | Event monitors currently watching on behalf of this session |
 | Activity | `tasks` | Completed steps out of the total in the current plan |
 
 The **monitor skill is optional**. The HUD works without it and omits the Monitors field when no watcher is active.
+
+Tool calls and background terminals are counted independently. A short call can finish between HUD refreshes. The HUD hides `Shells` when the count is zero or the local Codex app server is unavailable. If `/ps` lists a running terminal but the count stays hidden, check that the Python interpreter in your HUD configuration has websockets installed. After updating the provider, reopen Codex to load the new code.
 
 In a narrow terminal, the usage bars can wrap and push the activity row out of view. Hide `5h` or `weekly` to make room.
